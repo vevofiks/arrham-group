@@ -12,9 +12,14 @@ export async function POST(request) {
             });
             const response = NextResponse.json({ message: "Login successful" });
 
+            const isHttps =
+                request.headers.get("x-forwarded-proto") === "https" ||
+                request.url.startsWith("https://");
+
             response.cookies.set("token", token, {
                 httpOnly: true,
-                secure: process.env.NODE_ENV === "production",
+                secure: isHttps,
+                sameSite: "lax",
                 maxAge: 60 * 60 * 24,
                 path: "/"
             })

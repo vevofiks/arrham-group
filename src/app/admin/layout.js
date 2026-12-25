@@ -1,14 +1,27 @@
 "use client";
 
-import Sidebar from "./component/Sidebar";
-import { useRouter, usePathname } from "next/navigation";
 import { useState } from "react";
-import { LogOutIcon } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { ExternalLink, LogOut, Menu } from "lucide-react";
+import Sidebar, {
+  SidebarNavContent,
+  getAdminRouteTitle,
+} from "./component/Sidebar";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 export default function Layout({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [loading, setLoading] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
     setLoading(true);
@@ -17,51 +30,68 @@ export default function Layout({ children }) {
       if (response.ok) {
         router.push("/admin/login");
       }
-    } catch (error) {
-      // Optionally handle error
     } finally {
       setLoading(false);
     }
   };
 
-  // If on /admin/login, render only children (login page)
   if (pathname === "/admin/login") {
     return <>{children}</>;
   }
 
-  // Otherwise, render sidebar and navbar
-  return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      <div className="w-0 md:w-42 flex-shrink-0">
-        <Sidebar />
-      </div>
-      <main className="flex-1 overflow-y-auto p-6">
-        <nav className="border-b border-slate-200/60 backdrop-blur-xl bg-white/70 sticky -top-8 z-40 ">
-          <div className="max-w-7xl mx-auto px-6 py-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-4">
-                <div>
-                  <h1 className="text-2xl font-bold bg-linear-to-r from-slate-900 to-slate-600 bg-clip-text text-transparent">
-                    Arrham Group
-                  </h1>
-                  <p className="text-sm text-slate-500">Editorial Dashboard</p>
-                </div>
-              </div>
+  const pageTitle = getAdminRouteTitle(pathname);
 
-              <div className="flex items-center space-x-4">
-                <button
-                  className="cursor-pointer"
-                  onClick={handleLogout}
-                  disabled={loading}
-                >
-                  <LogOutIcon />
-                </button>
-              </div>
+  return (
+    <div className="flex min-h-screen bg-background text-foreground">
+      <Sidebar />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border/80 bg-card/90 px-4 backdrop-blur supports-[backdrop-filter]:bg-card/75 md:px-8">
+          <div className="flex items-center gap-3 min-w-0">
+            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+              <SheetTrigger asChild>
+                <Button variant="outline" size="icon" className="md:hidden shrink-0">
+                  <Menu className="h-4 w-4" />
+                  <span className="sr-only">Open menu</span>
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-64 p-0">
+                <SheetTitle className="sr-only">Admin Navigation</SheetTitle>
+                <SidebarNavContent onNavigate={() => setMobileOpen(false)} />
+              </SheetContent>
+            </Sheet>
+
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="hidden sm:inline text-sm text-muted-foreground">Admin</span>
+              <Separator orientation="vertical" className="hidden sm:block h-4" />
+              <h1 className="truncate text-sm font-semibold tracking-tight">{pageTitle}</h1>
             </div>
           </div>
-        </nav>
-        {children}
-      </main>
+
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
+              <Link href="/store" target="_blank" rel="noopener noreferrer">
+                <ExternalLink className="h-3.5 w-3.5" />
+                View Store
+              </Link>
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              disabled={loading}
+              className="text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Sign out</span>
+            </Button>
+          </div>
+        </header>
+
+        {/* Main Content */}
+        <main className="flex-1 px-4 py-6 md:px-8 md:py-8">{children}</main>
+      </div>
     </div>
   );
 }

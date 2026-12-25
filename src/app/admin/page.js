@@ -1,11 +1,5 @@
-import React from 'react'
+import { redirect } from "next/navigation";
 
-function AdminPage() {
-  return (
-    <>
-    
-    </>
-  )
+export default function AdminPage() {
+  redirect("/admin/products");
 }
-
-export default AdminPage;

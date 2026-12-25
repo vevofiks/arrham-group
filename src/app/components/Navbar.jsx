@@ -4,9 +4,11 @@ import Image from "next/image";
 import { navLinks } from "../data";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Menu, X, ChevronDown, ChevronUp } from "lucide-react";
+import { Menu, X, ChevronDown, ChevronUp, ShoppingCart } from "lucide-react";
 import { Montserrat as MontserratFont } from "next/font/google";
 import { usePathname, useRouter } from "next/navigation";
+import Link from "next/link";
+import { useStore } from "./StoreProvider";
 
 const montserrat = MontserratFont({
   subsets: ["latin"],
@@ -20,6 +22,7 @@ const Navbar = () => {
 
   const router = useRouter();
   const pathname = usePathname();
+  const { cartCount } = useStore();
 
   console.log("Current Pathname:", pathname);
 
@@ -190,9 +193,33 @@ const Navbar = () => {
                 )}
               </div>
             ))}
+            <Link
+              href="/store/cart"
+              className="relative inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 p-2 text-white hover:border-[#2ec9a2] hover:text-[#2ec9a2] transition"
+              aria-label="Open shopping cart"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#2ec9a2] px-1 text-[10px] font-bold text-black">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
           </div>
 
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center gap-2">
+            <Link
+              href="/store/cart"
+              className="relative inline-flex items-center justify-center rounded-lg border border-white/15 bg-white/5 p-2 text-white"
+              aria-label="Open shopping cart"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute -top-1.5 -right-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#2ec9a2] px-1 text-[10px] font-bold text-black">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
